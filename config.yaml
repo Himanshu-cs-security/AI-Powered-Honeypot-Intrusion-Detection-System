@@ -1,0 +1,116 @@
+---
+# AH-AIDD Configuration File
+# Professional-grade honeypot platform configuration
+
+# Server Configuration
+server:
+  host: "0.0.0.0"
+  timeout: 30
+
+# Honeypot Services
+honeypots:
+  ssh:
+    port: 2222
+    enabled: true
+    max_connections: 100
+  http:
+    port: 8080
+    enabled: true
+    max_connections: 100
+  ftp:
+    port: 2121
+    enabled: true
+    max_connections: 100
+
+# Adaptive Port Management
+adaptive:
+  bait_ports:
+    range_start: 9000
+    range_end: 9999
+    max_open: 50
+    ttl_seconds: 3600
+  response_engine:
+    enabled: true
+    threat_threshold: 0.7
+
+# AI/ML Configuration
+ai:
+  model:
+    path: "ai/model.pkl"
+    retrain_interval_hours: 24
+    features_count: 7
+  classifier:
+    classes: ["Bot", "Brute Force", "Manual Attacker", "Scanner"]
+    risk_weights:
+      Bot: 60
+      "Brute Force": 70
+      "Manual Attacker": 85
+      Scanner: 40
+
+# Database Configuration
+database:
+  type: "sqlite"  # Options: sqlite, postgresql
+  sqlite:
+    path: "data/honeypot.db"
+  postgresql:  # For production scaling
+    host: "localhost"
+    port: 5432
+    database: "honeypot"
+    user: "${DB_USER}"
+    password: "${DB_PASSWORD}"
+    ssl_mode: "require"
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "json"  # json, text
+  file:
+    enabled: true
+    path: "logs/honeypot.log"
+    max_size_mb: 100
+    backup_count: 5
+  console:
+    enabled: true
+
+# Security Configuration
+security:
+  dashboard:
+    auth_enabled: true
+    username: "${DASHBOARD_USER}"
+    password_hash: "${DASHBOARD_PASSWORD_HASH}"
+  api:
+    rate_limit_per_minute: 60
+    cors_origins: ["http://localhost:8501"]
+  encryption:
+    enabled: true
+    key_path: "keys/encryption.key"
+
+# External Services
+external:
+  geo_api:
+    url: "https://ip-api.com/json/"
+    timeout_seconds: 5
+    cache_ttl_seconds: 3600
+    retry_attempts: 3
+
+# Monitoring & Metrics
+monitoring:
+  prometheus:
+    enabled: false
+    port: 9090
+  health_check:
+    enabled: true
+    endpoint: "/health"
+    interval_seconds: 30
+
+# Data Retention
+retention:
+  sessions_days: 90
+  commands_days: 30
+  cleanup_interval_hours: 24
+
+# Development/Testing
+development:
+  debug_mode: false
+  simulate_attacks: false
+  mock_geo_api: false

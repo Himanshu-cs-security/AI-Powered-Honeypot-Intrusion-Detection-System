@@ -1,0 +1,138 @@
+version: '3.8'
+
+services:
+  aidd:
+    build: .
+    ports:
+      - "${SSH_PORT:-2222}:2222"      # SSH Honeypot
+      - "${HTTP_PORT:-8080}:8080"     # HTTP Honeypot
+      - "${FTP_PORT:-2121}:2121"      # FTP Honeypot
+      - "${DASHBOARD_PORT:-8501}:8501" # Streamlit Dashboard
+    environment:
+      # Database Configuration
+      - AIDD_DATABASE_TYPE=${DATABASE_TYPE:-sqlite}
+      - AIDD_DATABASE_SQLITE_PATH=data/honeypot.db
+      - AIDD_DATABASE_POSTGRESQL_HOST=${POSTGRES_HOST:-postgres}
+      - AIDD_DATABASE_POSTGRESQL_PORT=${POSTGRES_PORT:-5432}
+      - AIDD_DATABASE_POSTGRESQL_DATABASE=${POSTGRES_DB:-honeypot}
+      - AIDD_DATABASE_POSTGRESQL_USER=${POSTGRES_USER:-aidd}
+      - AIDD_DATABASE_POSTGRESQL_PASSWORD=${POSTGRES_PASSWORD}
+      - AIDD_DATABASE_POSTGRESQL_SSL_MODE=require
+
+      # Security Configuration
+      - AIDD_SECURITY_DASHBOARD_AUTH_ENABLED=${AUTH_ENABLED:-true}
+      - AIDD_SECURITY_DASHBOARD_USERNAME=${DASHBOARD_USER:-admin}
+      - AIDD_SECURITY_DASHBOARD_PASSWORD_HASH=${DASHBOARD_PASSWORD_HASH}
+
+      # Logging Configuration
+      - AIDD_LOGGING_LEVEL=${LOG_LEVEL:-INFO}
+      - AIDD_LOGGING_FORMAT=${LOG_FORMAT:-json}
+      - AIDD_LOGGING_FILE_ENABLED=true
+      - AIDD_LOGGING_FILE_PATH=logs/honeypot.log
+
+      # External Services
+      - AIDD_EXTERNAL_GEO_API_URL=https://ip-api.com/json/
+      - AIDD_EXTERNAL_GEO_API_TIMEOUT_SECONDS=5
+      - AIDD_EXTERNAL_GEO_API_CACHE_TTL_SECONDS=3600
+      - AIDD_EXTERNAL_GEO_API_RETRY_ATTEMPTS=3
+
+      # Development/Testing
+      - AIDD_DEVELOPMENT_DEBUG_MODE=${DEBUG_MODE:-false}
+      - AIDD_DEVELOPMENT_SIMULATE_ATTACKS=${SIMULATE_ATTACKS:-false}
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./keys:/app/keys
+      - ./config.yaml:/app/config.yaml:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - aidd-network
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-honeypot}
+      - POSTGRES_USER=${POSTGRES_USER:-aidd}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    restart: unless-stopped
+    networks:
+      - aidd-network
+    profiles:
+      - postgres
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL:-admin@aidd.local}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD:-admin}
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    depends_on:
+      - postgres
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    restart: unless-stopped
+    networks:
+      - aidd-network
+    profiles:
+      - postgres
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+    networks:
+      - aidd-network
+    profiles:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    networks:
+      - aidd-network
+    profiles:
+      - monitoring
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  aidd-network:
+    driver: bridge

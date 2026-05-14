@@ -1,0 +1,12 @@
+{"timestamp": "2026-04-04T22:09:54.011250", "level": "INFO", "logger": "aidd", "message": "Enhanced logging initialized", "module": "<string>", "function": "<module>", "line": 1}
+{"timestamp": "2026-04-04T22:11:00.135380", "level": "ERROR", "logger": "aidd", "message": "Unexpected error in geolocation API call: Connection failed", "module": "geo", "function": "_make_api_request", "line": 132, "ip": "8.8.8.8", "error": "Connection failed"}
+{"timestamp": "2026-04-04T22:11:00.135842", "level": "WARNING", "logger": "aidd", "message": "Geolocation lookup failed for 8.8.8.8", "module": "geo", "function": "lookup", "line": 182}
+{"timestamp": "2026-04-04T22:11:30.199286", "level": "INFO", "logger": "aidd", "message": "Database initialized successfully", "module": "logger", "function": "init_db", "line": 229, "db_type": "sqlite"}
+{"timestamp": "2026-04-04T22:39:35.164650", "level": "INFO", "logger": "aidd", "message": "Database initialized successfully", "module": "logger", "function": "init_db", "line": 229, "db_type": "sqlite"}
+{"timestamp": "2026-04-04T22:39:36.974150", "level": "INFO", "logger": "aidd", "message": "Database initialized successfully", "module": "logger", "function": "init_db", "line": 229, "db_type": "sqlite"}
+{"timestamp": "2026-04-04T22:39:36.990146", "level": "INFO", "logger": "aidd", "message": "Session logged", "module": "logger", "function": "log_session", "line": 279, "session_id": 47, "ip": "127.0.0.1", "service": "SSH"}
+{"timestamp": "2026-04-04T22:40:13.380696", "level": "INFO", "logger": "aidd", "message": "Database initialized successfully", "module": "logger", "function": "init_db", "line": 229, "db_type": "sqlite"}
+{"timestamp": "2026-04-04T22:40:13.384341", "level": "INFO", "logger": "aidd", "message": "Session logged", "module": "logger", "function": "log_session", "line": 279, "session_id": 48, "ip": "127.0.0.1", "service": "SSH"}
+{"timestamp": "2026-04-04T22:43:22.835292", "level": "INFO", "logger": "aidd", "message": "Database initialized successfully", "module": "logger", "function": "init_db", "line": 229, "db_type": "sqlite"}
+{"timestamp": "2026-04-04T22:44:46.596152", "level": "INFO", "logger": "aidd", "message": "Database initialized successfully", "module": "logger", "function": "init_db", "line": 229, "db_type": "sqlite"}
+{"timestamp": "2026-04-04T22:45:21.120117", "level": "INFO", "logger": "aidd", "message": "Database initialized successfully", "module": "logger", "function": "init_db", "line": 229, "db_type": "sqlite"}
